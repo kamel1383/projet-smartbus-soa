@@ -1,0 +1,17 @@
+@"
+.env
+.env.*
+!.env.example
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
+**/.data/
+*.log
+*.pem
+*.key
+*.pk8
+*.p12
+*.jks
+smartbus-config/.git/
+"@ | Set-Content .gitignore

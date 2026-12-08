@@ -1,0 +1,57 @@
+<div class="login-layout">
+  <section class="login-intro">
+    <div class="login-intro-top">
+      <span class="login-emblem" aria-hidden="true">S</span>
+      <span>SMARTBUS TN</span>
+    </div>
+
+    <div class="login-intro-content">
+      <p class="login-kicker">YOUR NETWORK, CONNECTED</p>
+      <h1>Manage your<br />transport network.</h1>
+    </div>
+
+    <p class="login-intro-footer">Connected mobility.</p>
+  </section>
+
+  <section class="panel login-form-panel">
+    <div class="login-heading">
+      <p class="eyebrow">SMARTBUS WORKSPACE</p>
+      <h2>Welcome</h2>
+    </div>
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    @if (auth.hasRole("ADMIN")) {
+      <p class="muted">
+        Signed in as {{ auth.userName() }}.
+      </p>
+
+      <a routerLink="/admin" class="button">
+        Open administration
+      </a>
+    } @else if (auth.authenticated()) {
+      <p class="error" role="alert">
+        Your account does not have administrator access.
+      </p>
+
+      <p class="muted">
+        Sign out before using another account.
+      </p>
+    } @else {
+      <p class="muted">
+        Sign in to access your administration workspace.
+      </p>
+
+      <button
+        type="button"
+        class="login-submit"
+        (click)="signIn()"
+        [disabled]="busy()"
+      >
+        {{ busy() ? "Redirecting…" : "Sign in" }}
+      </button>
+    }
+  </section>
+</div>

@@ -1,0 +1,72 @@
+<div class="app-shell" [class.admin-shell]="auth.hasRole('ADMIN')">
+  @if (auth.hasRole("ADMIN")) {
+    <aside class="sidebar">
+      <a class="brand" routerLink="/admin">
+        <span class="brandmark">S</span>
+        SmartBus <span class="muted">TN</span>
+      </a>
+
+      <p class="sidebar-label">WORKSPACE</p>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <a
+          routerLink="/admin"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          Administration
+        </a>
+      </nav>
+    </aside>
+  }
+
+  <div class="workspace">
+    <header class="topbar">
+      @if (auth.hasRole("ADMIN")) {
+        <div class="workspace-heading">
+          <span class="workspace-dot" aria-hidden="true"></span>
+          <strong>Management workspace</strong>
+        </div>
+      } @else {
+        <a class="brand" routerLink="/login">
+          <span class="brandmark">S</span>
+          SmartBus <span class="muted">TN</span>
+        </a>
+      }
+
+      <div class="account">
+        @if (auth.authenticated()) {
+          <span class="user-info">
+            {{ auth.userName() }}
+            <small>
+              {{ auth.hasRole("ADMIN") ? "ADMIN" : "USER" }}
+            </small>
+          </span>
+
+          <button
+            type="button"
+            class="quiet"
+            (click)="signOut()"
+          >
+            Sign out
+          </button>
+        } @else {
+          <a routerLink="/login" class="button small">
+            Sign in
+          </a>
+        }
+      </div>
+    </header>
+
+    <main>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <router-outlet />
+    </main>
+
+    <footer>SmartBus TN</footer>
+  </div>
+</div>

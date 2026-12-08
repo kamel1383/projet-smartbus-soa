@@ -1,0 +1,215 @@
+<div class="pagehead">
+  <div>
+    <p class="eyebrow">SMARTBUS NETWORK</p>
+    <h1>Administration</h1>
+  </div>
+
+  <button
+    type="button"
+    class="quiet"
+    (click)="load()"
+    [disabled]="busy"
+  >
+    Refresh
+  </button>
+</div>
+
+<nav class="tabs" aria-label="Administration sections">
+  @for (tab of sections; track tab) {
+    <button
+      type="button"
+      [class.selected]="section === tab"
+      [attr.aria-pressed]="section === tab"
+      (click)="choose(tab)"
+      [disabled]="busy"
+    >
+      {{ tab | titlecase }}
+    </button>
+  }
+</nav>
+
+@if (error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
+
+@if (success) {
+  <p class="success" role="status">{{ success }}</p>
+}
+
+<section class="panel">
+  <div class="sectionhead">
+    <div>
+      <h2>{{ section | titlecase }}</h2>
+      <small>
+        {{ items.length }}
+        {{ section === "categories" ? "on this page" : "records" }}
+      </small>
+    </div>
+
+    <button
+      type="button"
+      (click)="openNew()"
+      [disabled]="busy"
+    >
+      Add new
+    </button>
+  </div>
+
+  @if (formOpen) {
+    <form
+      class="editor"
+      #recordForm="ngForm"
+      (ngSubmit)="recordForm.valid && save()"
+    >
+      <h3>{{ editingId ? "Edit record" : "New record" }}</h3>
+
+      <div class="formgrid">
+        @for (field of fields; track field.key) {
+          <label>
+            {{ field.label }}
+
+            @if (field.type === "station") {
+              <select
+                [name]="field.key"
+                [(ngModel)]="form[field.key]"
+                [required]="field.required"
+                [disabled]="busy"
+              >
+                <option value="">Choose a station</option>
+
+                @for (station of stations; track station.id) {
+                  <option [value]="station.id">
+                    {{ station["name"] }} · {{ station["city"] }}
+                  </option>
+                }
+              </select>
+            } @else if (field.type === "number") {
+              <input
+                type="number"
+                [name]="field.key"
+                [(ngModel)]="form[field.key]"
+                [required]="field.required"
+                [min]="field.min ?? null"
+                [max]="field.max ?? null"
+                step="1"
+                [disabled]="busy"
+              />
+            } @else {
+              <input
+                type="text"
+                [name]="field.key"
+                [(ngModel)]="form[field.key]"
+                [required]="field.required"
+                [maxLength]="field.maxLength ?? 200"
+                [disabled]="busy"
+              />
+            }
+          </label>
+        }
+      </div>
+
+      @if (section === "fares") {
+        <p class="note">1 TND = 1,000 millimes.</p>
+      }
+
+      <div class="actions">
+        <button
+          type="submit"
+          [disabled]="busy || recordForm.invalid"
+        >
+          {{ busy ? "Saving…" : "Save" }}
+        </button>
+
+        <button
+          type="button"
+          class="quiet"
+          (click)="formOpen = false"
+          [disabled]="busy"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (busy) {
+    <p class="note" role="status">Loading…</p>
+  }
+
+  @if (items.length > 0) {
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            @for (field of columns; track field.key) {
+              <th scope="col">{{ field.label }}</th>
+            }
+
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (item of items; track item.id) {
+            <tr>
+              @for (field of columns; track field.key) {
+                <td>{{ display(item, field) }}</td>
+              }
+
+              <td class="actions">
+                <button
+                  type="button"
+                  class="link"
+                  (click)="edit(item)"
+                  [disabled]="busy"
+                >
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  class="link danger"
+                  (click)="remove(item)"
+                  [disabled]="busy"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!busy && !error) {
+    <div class="empty">
+      <h3>No records yet</h3>
+      <p>Add your first record to get started.</p>
+    </div>
+  }
+
+  @if (section === "categories" && totalPages > 1) {
+    <div class="actions">
+      <button
+        type="button"
+        class="quiet"
+        (click)="changePage(-1)"
+        [disabled]="busy || page === 0"
+      >
+        Previous
+      </button>
+
+      <span class="muted">
+        Page {{ page + 1 }} / {{ totalPages }}
+      </span>
+
+      <button
+        type="button"
+        class="quiet"
+        (click)="changePage(1)"
+        [disabled]="busy || page + 1 >= totalPages"
+      >
+        Next
+      </button>
+    </div>
+  }
+</section>
